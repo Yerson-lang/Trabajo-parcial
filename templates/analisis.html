@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis - Árboles de Decisión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+        
+        nav {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h3 {
+            color: #4a5568;
+            font-size: 1.3rem;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #4a5568;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .metric-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .graph-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .graph-container img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            color: #718096;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        
+        .comparison-table th {
+            background: #f7fafc;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .feature-importance-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .feature-name {
+            width: 200px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .feature-bar {
+            flex-grow: 1;
+            height: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        .feature-value {
+            margin-left: 10px;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 60px;
+        }
+        
+        .info-card {
+            background: #f0f9ff;
+            border-left: 4px solid #0ea5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .info-card h4 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .info-card p {
+            color: #075985;
+            line-height: 1.6;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Análisis y Resultados</h1>
+            <p class="subtitle">Entrenamiento, Evaluación y Visualización del Modelo</p>
+        </header>
+
+        <nav>
+            <a href="/" class="nav-btn">🏠 Inicio</a>
+            <a href="/documentacion" class="nav-btn">📚 Documentación</a>
+            <a href="/analisis" class="nav-btn active">📊 Análisis y Resultados</a>
+        </nav>
+
+        <div class="content-grid">
+            <!-- Panel de Control -->
+            <div class="panel">
+                <h2>⚙️ Panel de Control</h2>
+
+                <div id="alertContainer"></div>
+
+                <form id="trainForm">
+                    <h3>Configuración del Modelo</h3>
+
+                    <div class="form-group">
+                        <label for="max_depth">Profundidad Máxima (max_depth)</label>
+                        <select id="max_depth" name="max_depth">
+                            <option value="None">None (Sin límite)</option>
+                            <option value="3">3</option>
+                            <option value="5">5</option>
+                            <option value="7">7</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                        </select>
+                        <small style="color: #718096; display: block; margin-top: 5px;">
+                            Controla la profundidad máxima del árbol
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="min_samples_split">Min. Muestras para División</label>
+                        <input type="number" id="min_samples_split" name="min_samples_split" value="2" min="2" max="100">
+                        <small style="color: #718096; display: block; margin-top: 5px;">
+                            Mínimo de muestras requeridas para dividir un nodo
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="min_samples_leaf">Min. Muestras en Hoja</label>
+                        <input type="number" id="min_samples_leaf" name="min_samples_leaf" value="1" min="1" max="50">
+                        <small style="color: #718096; display: block; margin-top: 5px;">
+                            Mínimo de muestras requeridas en un nodo hoja
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="criterion">Criterio de División</label>
+                        <select id="criterion" name="criterion">
+                            <option value="gini" selected>Gini (Impureza)</option>
+                            <option value="entropy">Entropy (Ganancia de Información)</option>
+                        </select>
+                        <small style="color: #718096; display: block; margin-top: 5px;">
+                            Función para medir la calidad de una división
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn" id="trainBtn">
+                        🚀 Entrenar Modelo
+                    </button>
+                </form>
+
+                <div class="info-card" style="margin-top: 30px;">
+                    <h4>💡 Guía de Parámetros</h4>
+                    <p>
+                        <strong>max_depth:</strong> Limita la profundidad. Valores bajos previenen overfitting.<br><br>
+                        <strong>min_samples_split:</strong> Valores altos hacen el árbol más general.<br><br>
+                        <strong>min_samples_leaf:</strong> Controla el tamaño mínimo de las hojas.<br><br>
+                        <strong>criterion:</strong> Gini es más rápido, Entropy puede ser más preciso.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Panel de Resultados -->
+            <div class="panel">
+                <h2>📈 Resultados del Modelo</h2>
+
+                <div id="resultsContainer">
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Información:</strong> Configura los parámetros y presiona "Entrenar Modelo" para comenzar el análisis.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de Visualizaciones -->
+        <div class="panel full-width" id="visualizationsPanel" style="display: none;">
+            <h2>📊 Visualizaciones y Gráficos</h2>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('arbol')">🌳 Árbol de Decisión</button>
+                <button class="tab" onclick="showTab('confusion')">📊 Matriz de Confusión</button>
+                <button class="tab" onclick="showTab('roc')">📈 Curva ROC</button>
+                <button class="tab" onclick="showTab('importancia')">⭐ Importancia de Features</button>
+            </div>
+
+            <div id="arbol" class="tab-content active">
+                <div class="graph-container">
+                    <h3>Árbol de Decisión Completo</h3>
+                    <div id="arbolGraph"></div>
+                </div>
+            </div>
+
+            <div id="confusion" class="tab-content">
+                <div class="graph-container">
+                    <h3>Matriz de Confusión</h3>
+                    <div id="confusionGraph"></div>
+                </div>
+            </div>
+
+            <div id="roc" class="tab-content">
+                <div class="graph-container">
+                    <h3>Curva ROC (Receiver Operating Characteristic)</h3>
+                    <div id="rocGraph"></div>
+                </div>
+            </div>
+
+            <div id="importancia" class="tab-content">
+                <div class="graph-container">
+                    <h3>Importancia de Características</h3>
+                    <div id="importanciaGraph"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Dashboard de Árboles de Decisión | Análisis Interactivo</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentModel = null;
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = `alert-${type}`;
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️'
+            };
+
+            alertContainer.innerHTML = `
+                <div class="alert ${alertClass}">
+                    <strong>${icons[type]} ${type === 'success' ? 'Éxito' : type === 'error' ? 'Error' : 'Información'}:</strong> ${message}
+                </div>
+            `;
+
+            // Auto-ocultar después de 5 segundos
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        // Función para mostrar loading
+        function showLoading() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Entrenando modelo y generando visualizaciones...</p>
+                    <p style="color: #a0aec0; margin-top: 10px;">Esto puede tomar unos segundos</p>
+                </div>
+            `;
+        }
+
+        // Función para formatear porcentaje
+        function formatPercent(value) {
+            return (value * 100).toFixed(2) + '%';
+        }
+
+        // Función para mostrar métricas
+        function displayMetrics(metricas) {
+            const html = `
+                <h3>📊 Métricas de Rendimiento</h3>
+                
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-value">${formatPercent(metricas.test.accuracy)}</div>
+                        <div class="metric-label">Accuracy (Test)</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">${formatPercent(metricas.test.precision)}</div>
+                        <div class="metric-label">Precision (Test)</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">${formatPercent(metricas.test.recall)}</div>
+                        <div class="metric-label">Recall (Test)</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">${formatPercent(metricas.test.f1)}</div>
+                        <div class="metric-label">F1-Score (Test)</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">${formatPercent(metricas.roc_auc)}</div>
+                        <div class="metric-label">AUC-ROC</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">${formatPercent(metricas.cv_mean)}</div>
+                        <div class="metric-label">Cross-Validation</div>
+                    </div>
+                </div>
+                
+                <h3>📋 Comparación Train vs Test</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Train</th>
+                            <th>Test</th>
+                            <th>Diferencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Accuracy</strong></td>
+                            <td>${formatPercent(metricas.train.accuracy)}</td>
+                            <td>${formatPercent(metricas.test.accuracy)}</td>
+                            <td>${formatPercent(Math.abs(metricas.train.accuracy - metricas.test.accuracy))}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Precision</strong></td>
+                            <td>${formatPercent(metricas.train.precision)}</td>
+                            <td>${formatPercent(metricas.test.precision)}</td>
+                            <td>${formatPercent(Math.abs(metricas.train.precision - metricas.test.precision))}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recall</strong></td>
+                            <td>${formatPercent(metricas.train.recall)}</td>
+                            <td>${formatPercent(metricas.test.recall)}</td>
+                            <td>${formatPercent(Math.abs(metricas.train.recall - metricas.test.recall))}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>F1-Score</strong></td>
+                            <td>${formatPercent(metricas.train.f1)}</td>
+                            <td>${formatPercent(metricas.test.f1)}</td>
+                            <td>${formatPercent(Math.abs(metricas.train.f1 - metricas.test.f1))}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="info-card">
+                    <h4>🔍 Interpretación de Resultados</h4>
+                    <p>
+                        ${interpretarResultados(metricas)}
+                    </p>
+                </div>
+                
+                <h3>⭐ Top 10 - Características Más Importantes</h3>
+                <div id="featureImportanceList"></div>
+            `;
+
+            document.getElementById('resultsContainer').innerHTML = html;
+
+            // Mostrar importancia de características
+            displayFeatureImportance(metricas.feature_importance);
+        }
+
+        // Función para interpretar resultados
+        function interpretarResultados(metricas) {
+            let interpretacion = [];
+
+            // Accuracy
+            if (metricas.test.accuracy > 0.90) {
+                interpretacion.push('✅ <strong>Excelente accuracy</strong> (>90%). El modelo es muy preciso.');
+            } else if (metricas.test.accuracy > 0.80) {
+                interpretacion.push('✅ <strong>Buena accuracy</strong> (>80%). Rendimiento aceptable.');
+            } else {
+                interpretacion.push('⚠️ <strong>Accuracy moderada</strong>. Considera ajustar hiperparámetros.');
+            }
+
+            // Overfitting
+            const diff = Math.abs(metricas.train.accuracy - metricas.test.accuracy);
+            if (diff > 0.10) {
+                interpretacion.push('⚠️ <strong>Posible overfitting</strong>. La diferencia entre train y test es >10%.');
+            } else {
+                interpretacion.push('✅ <strong>Buen balance</strong>. No hay signos de overfitting significativo.');
+            }
+
+            // Recall
+            if (metricas.test.recall < 0.70) {
+                interpretacion.push('⚠️ <strong>Recall bajo</strong>. El modelo no detecta bien los casos de abandono.');
+            } else {
+                interpretacion.push('✅ <strong>Buen recall</strong>. El modelo detecta bien los abandonos.');
+            }
+
+            // AUC-ROC
+            if (metricas.roc_auc > 0.90) {
+                interpretacion.push('✅ <strong>Excelente capacidad de discriminación</strong> (AUC>0.90).');
+            } else if (metricas.roc_auc > 0.80) {
+                interpretacion.push('✅ <strong>Buena capacidad de discriminación</strong> (AUC>0.80).');
+            }
+
+            return interpretacion.join('<br><br>');
+        }
+
+        // Función para mostrar importancia de características
+        function displayFeatureImportance(importance) {
+            // Ordenar por importancia
+            const sorted = Object.entries(importance)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            const maxValue = sorted[0][1];
+
+            let html = '';
+            sorted.forEach(([feature, value]) => {
+                const percentage = (value / maxValue) * 100;
+                html += `
+                    <div class="feature-importance-item">
+                        <div class="feature-name">${feature}</div>
+                        <div class="feature-bar" style="width: ${percentage}%"></div>
+                        <div class="feature-value">${(value * 100).toFixed(2)}%</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('featureImportanceList').innerHTML = html;
+        }
+
+        // Función para cambiar tabs
+        function showTab(tabName) {
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Desactivar todos los tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Activar tab seleccionado
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Función para cargar gráficos
+        async function loadGraphs() {
+            try {
+                const response = await fetch('/graficos');
+                const data = await response.json();
+
+                if (data.success) {
+                    const graficos = data.graficos;
+
+                    // Árbol de decisión
+                    document.getElementById('arbolGraph').innerHTML =
+                        `<img src="data:image/png;base64,${graficos.arbol}" alt="Árbol de Decisión">`;
+
+                    // Matriz de confusión
+                    document.getElementById('confusionGraph').innerHTML =
+                        `<img src="data:image/png;base64,${graficos.confusion_matrix}" alt="Matriz de Confusión">`;
+
+                    // Curva ROC
+                    document.getElementById('rocGraph').innerHTML =
+                        `<img src="data:image/png;base64,${graficos.roc_curve}" alt="Curva ROC">`;
+
+                    // Importancia de características
+                    document.getElementById('importanciaGraph').innerHTML =
+                        `<img src="data:image/png;base64,${graficos.feature_importance}" alt="Importancia de Features">`;
+
+                    // Mostrar panel de visualizaciones
+                    document.getElementById('visualizationsPanel').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error al cargar gráficos:', error);
+                showAlert('Error al cargar las visualizaciones', 'error');
+            }
+        }
+
+        // Event listener para el formulario de entrenamiento
+        document.getElementById('trainForm').addEventListener('submit', async(e) => {
+            e.preventDefault();
+
+            // Obtener valores del formulario
+            const formData = {
+                max_depth: document.getElementById('max_depth').value,
+                min_samples_split: document.getElementById('min_samples_split').value,
+                min_samples_leaf: document.getElementById('min_samples_leaf').value,
+                criterion: document.getElementById('criterion').value
+            };
+
+            // Mostrar loading
+            showLoading();
+
+            // Deshabilitar botón
+            const btn = document.getElementById('trainBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Entrenando...';
+
+            try {
+                // Entrenar modelo
+                const response = await fetch('/entrenar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentModel = data.metricas;
+
+                    // Mostrar métricas
+                    displayMetrics(data.metricas);
+
+                    // Cargar gráficos
+                    await loadGraphs();
+
+                    // Mostrar alerta de éxito
+                    showAlert('Modelo entrenado exitosamente con los parámetros configurados', 'success');
+
+                    // Scroll suave a resultados
+                    document.getElementById('resultsContainer').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                } else {
+                    showAlert('Error al entrenar el modelo: ' + data.error, 'error');
+                    document.getElementById('resultsContainer').innerHTML = `
+                        <div class="alert alert-error">
+                            <strong>❌ Error:</strong> No se pudo entrenar el modelo. ${data.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('Error de conexión con el servidor', 'error');
+                document.getElementById('resultsContainer').innerHTML = `
+                    <div class="alert alert-error">
+                        <strong>❌ Error:</strong> No se pudo conectar con el servidor.
+                    </div>
+                `;
+            } finally {
+                // Rehabilitar botón
+                btn.disabled = false;
+                btn.textContent = '🚀 Entrenar Modelo';
+            }
+        });
+
+        // Cargar al inicio
+        window.addEventListener('load', () => {
+            console.log('Dashboard cargado correctamente');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación - Árboles de Decisión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+        
+        nav {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .nav-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 50px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2d3748;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h3 {
+            color: #4a5568;
+            font-size: 1.5rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            color: #4a5568;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e0e7ff 0%, #e9d5ff 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+        
+        .info-box h4 {
+            color: #5a67d8;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .warning-box {
+            background: #fef5e7;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #f59e0b;
+        }
+        
+        .warning-box h4 {
+            color: #d97706;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        ul,
+        ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+            color: #4a5568;
+            line-height: 1.8;
+        }
+        
+        li {
+            margin-bottom: 10px;
+        }
+        
+        .parameter-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .parameter-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .parameter-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .parameter-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .parameter-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        code {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+        }
+        
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+        
+        .metric-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+        
+        .metric-card p {
+            color: white;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Documentación Técnica</h1>
+            <p class="subtitle">Árboles de Decisión para Clasificación</p>
+        </header>
+
+        <nav>
+            <a href="/" class="nav-btn">🏠 Inicio</a>
+            <a href="/documentacion" class="nav-btn active">📚 Documentación</a>
+            <a href="/analisis" class="nav-btn">📊 Análisis y Resultados</a>
+        </nav>
+
+        <div class="content">
+            <!-- PROPÓSITO -->
+            <div class="section">
+                <h2>🎯 Propósito del Algoritmo</h2>
+                <p>
+                    Los <strong>Árboles de Decisión</strong> son algoritmos de aprendizaje supervisado utilizados tanto para problemas de clasificación como de regresión. En este proyecto, implementamos un árbol de decisión para clasificación binaria
+                    con el objetivo de predecir si un estudiante abandonará o no sus estudios.
+                </p>
+                <p>
+                    El algoritmo construye un modelo en forma de árbol donde cada nodo interno representa una "prueba" sobre una característica, cada rama representa el resultado de la prueba, y cada nodo hoja representa una etiqueta de clase (abandona o no abandona).
+                </p>
+            </div>
+
+            <!-- CONTEXTO DE APLICACIÓN -->
+            <div class="section">
+                <h2>🌍 Contexto de Aplicación</h2>
+                <p>
+                    Este modelo se aplica al ámbito educativo para identificar tempranamente estudiantes en riesgo de abandono escolar. Los casos de uso incluyen:
+                </p>
+                <ul>
+                    <li><strong>Sistemas de Alerta Temprana:</strong> Identificar estudiantes en riesgo antes de que abandonen</li>
+                    <li><strong>Asignación de Recursos:</strong> Priorizar intervenciones y apoyo a estudiantes de alto riesgo</li>
+                    <li><strong>Análisis de Factores:</strong> Comprender qué variables influyen más en el abandono escolar</li>
+                    <li><strong>Políticas Educativas:</strong> Diseñar programas de prevención basados en evidencia</li>
+                    <li><strong>Evaluación Institucional:</strong> Monitorear la efectividad de programas de retención</li>
+                </ul>
+
+                <div class="info-box">
+                    <h4>💡 Ventajas de los Árboles de Decisión</h4>
+                    <p>
+                        • <strong>Interpretabilidad:</strong> Fácil de entender y explicar<br> • <strong>No requiere normalización:</strong> Trabaja directamente con datos sin escalar<br> • <strong>Maneja datos mixtos:</strong> Acepta variables numéricas
+                        y categóricas<br> • <strong>Identificación de características importantes:</strong> Muestra qué variables son más relevantes<br> • <strong>No linealidad:</strong> Captura relaciones complejas entre variables
+                    </p>
+                </div>
+            </div>
+
+            <!-- ENTRADAS REQUERIDAS -->
+            <div class="section">
+                <h2>📥 Entradas Requeridas</h2>
+                <h3>Dataset de Entrenamiento</h3>
+                <p>
+                    El modelo requiere un dataset estructurado con las siguientes características:
+                </p>
+
+                <table class="parameter-table">
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Tipo de Dato</th>
+                            <th>Formato</th>
+                            <th>Restricciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>ID_Estudiante</strong></td>
+                            <td>Entero</td>
+                            <td>1, 2, 3, ...</td>
+                            <td>Identificador único (no se usa para predicción)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Edad</strong></td>
+                            <td>Entero</td>
+                            <td>12-18</td>
+                            <td>Edad del estudiante en años</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Genero</strong></td>
+                            <td>Categórico</td>
+                            <td>'M', 'F'</td>
+                            <td>Masculino o Femenino</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Zona</strong></td>
+                            <td>Categórico</td>
+                            <td>'Urbana', 'Rural'</td>
+                            <td>Ubicación geográfica</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Distancia_Colegio_km</strong></td>
+                            <td>Float</td>
+                            <td>0.0 - 50.0</td>
+                            <td>Distancia en kilómetros</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Promedio_Notas</strong></td>
+                            <td>Float</td>
+                            <td>0.0 - 20.0</td>
+                            <td>Promedio académico</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Asistencia_Porcentaje</strong></td>
+                            <td>Float</td>
+                            <td>0.0 - 100.0</td>
+                            <td>Porcentaje de asistencia</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tareas_Entregadas_Porcentaje</strong></td>
+                            <td>Float</td>
+                            <td>0.0 - 100.0</td>
+                            <td>Porcentaje de tareas entregadas</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Participacion_Clase</strong></td>
+                            <td>Entero</td>
+                            <td>1 - 5</td>
+                            <td>Nivel de participación (escala Likert)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Horas_Estudio_Semanal</strong></td>
+                            <td>Float</td>
+                            <td>0.0 - 40.0</td>
+                            <td>Horas de estudio por semana</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ingreso_Familiar</strong></td>
+                            <td>Categórico</td>
+                            <td>'Bajo', 'Medio', 'Alto'</td>
+                            <td>Nivel socioeconómico</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nivel_Educativo_Padres</strong></td>
+                            <td>Categórico</td>
+                            <td>'Primaria', 'Secundaria', 'Superior'</td>
+                            <td>Máximo nivel educativo de los padres</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Estudiante_Trabaja</strong></td>
+                            <td>Categórico</td>
+                            <td>'Si', 'No'</td>
+                            <td>Si el estudiante trabaja</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Apoyo_Familiar</strong></td>
+                            <td>Entero</td>
+                            <td>1 - 5</td>
+                            <td>Nivel de apoyo familiar percibido</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Problemas_Disciplinarios</strong></td>
+                            <td>Entero</td>
+                            <td>0 - 10</td>
+                            <td>Cantidad de incidentes disciplinarios</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Repitencias_Anteriores</strong></td>
+                            <td>Entero</td>
+                            <td>0 - 3</td>
+                            <td>Número de años repetidos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Faltas_Injustificadas</strong></td>
+                            <td>Entero</td>
+                            <td>0 - 50</td>
+                            <td>Número de faltas sin justificar</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Abandono</strong></td>
+                            <td>Binario</td>
+                            <td>0, 1</td>
+                            <td><strong>Variable objetivo:</strong> 0 = No abandona, 1 = Abandona</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Hiperparámetros del Modelo</h3>
+                <table class="parameter-table">
+                    <thead>
+                        <tr>
+                            <th>Parámetro</th>
+                            <th>Tipo</th>
+                            <th>Valores</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>max_depth</code></td>
+                            <td>Entero/None</td>
+                            <td>None, 1-20</td>
+                            <td>Profundidad máxima del árbol. None = sin límite</td>
+                        </tr>
+                        <tr>
+                            <td><code>min_samples_split</code></td>
+                            <td>Entero</td>
+                            <td>2-100</td>
+                            <td>Mínimo de muestras requeridas para dividir un nodo</td>
+                        </tr>
+                        <tr>
+                            <td><code>min_samples_leaf</code></td>
+                            <td>Entero</td>
+                            <td>1-50</td>
+                            <td>Mínimo de muestras requeridas en un nodo hoja</td>
+                        </tr>
+                        <tr>
+                            <td><code>criterion</code></td>
+                            <td>String</td>
+                            <td>'gini', 'entropy'</td>
+                            <td>Función para medir la calidad de una división</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warning-box">
+                    <h4>⚠️ Restricciones Importantes</h4>
+                    <p>
+                        • El dataset debe tener al menos 100 registros para entrenar adecuadamente<br> • No debe haber valores nulos (NaN) en las variables<br> • Las variables categóricas deben ser codificadas numéricamente<br> • La variable objetivo
+                        debe ser binaria (0 o 1)<br> • Se recomienda una proporción mínima de 70-30 para train-test split
+                    </p>
+                </div>
+            </div>
+
+            <!-- SALIDAS ESPERADAS -->
+            <div class="section">
+                <h2>📤 Salidas Esperadas</h2>
+                <p>
+                    El modelo genera múltiples salidas para análisis y evaluación:
+                </p>
+
+                <h3>1. Predicciones</h3>
+                <div class="code-block">
+                    # Predicción de clase prediccion = model.predict(X_test) # Output: array([0, 1, 0, 1, ...]) # 0 = No Abandona, 1 = Abandona # Probabilidades de cada clase probabilidades = model.predict_proba(X_test) # Output: array([[0.85, 0.15], # 85% No Abandona, 15%
+                    Abandona # [0.23, 0.77], # 23% No Abandona, 77% Abandona # ...])
+                </div>
+
+                <h3>2. Métricas de Evaluación</h3>
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <h4>Accuracy (Exactitud)</h4>
+                        <p>Porcentaje de predicciones correctas sobre el total</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Precision (Precisión)</h4>
+                        <p>De los predichos como "Abandona", cuántos realmente abandonan</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Recall (Sensibilidad)</h4>
+                        <p>De los que realmente abandonan, cuántos fueron detectados</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>F1-Score</h4>
+                        <p>Media armónica entre Precision y Recall</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>AUC-ROC</h4>
+                        <p>Área bajo la curva ROC (0.5-1.0)</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Cross-Validation</h4>
+                        <p>Validación cruzada con 5 folds</p>
+                    </div>
+                </div>
+
+                <h3>3. Visualizaciones</h3>
+                <ul>
+                    <li><strong>Árbol de Decisión Completo:</strong> Visualización gráfica de todas las reglas de decisión</li>
+                    <li><strong>Matriz de Confusión:</strong> Distribución de verdaderos/falsos positivos y negativos</li>
+                    <li><strong>Curva ROC:</strong> Trade-off entre tasa de verdaderos positivos y falsos positivos</li>
+                    <li><strong>Importancia de Características:</strong> Ranking de variables más influyentes</li>
+                    <li><strong>Reglas de Decisión:</strong> Representación textual del árbol</li>
+                </ul>
+
+                <h3>4. Importancia de Características</h3>
+                <div class="code-block">
+                    feature_importance = { 'Promedio_Notas': 0.245, 'Asistencia_Porcentaje': 0.198, 'Tareas_Entregadas_Porcentaje': 0.156, 'Faltas_Injustificadas': 0.134, ... }
+                </div>
+            </div>
+
+            <!-- CRITERIOS DE VALIDACIÓN -->
+            <div class="section">
+                <h2>✅ Criterios de Validación y Evaluación</h2>
+
+                <h3>Métricas Primarias</h3>
+                <table class="parameter-table">
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Fórmula</th>
+                            <th>Interpretación</th>
+                            <th>Rango Aceptable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Accuracy</strong></td>
+                            <td>(TP + TN) / (TP + TN + FP + FN)</td>
+                            <td>Precisión general del modelo</td>
+                            <td>> 0.80 (80%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Precision</strong></td>
+                            <td>TP / (TP + FP)</td>
+                            <td>Confiabilidad de predicciones positivas</td>
+                            <td>> 0.75 (75%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recall</strong></td>
+                            <td>TP / (TP + FN)</td>
+                            <td>Capacidad de detectar casos positivos</td>
+                            <td>> 0.70 (70%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>F1-Score</strong></td>
+                            <td>2 × (Precision × Recall) / (Precision + Recall)</td>
+                            <td>Balance entre Precision y Recall</td>
+                            <td>> 0.75 (75%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>AUC-ROC</strong></td>
+                            <td>Área bajo curva ROC</td>
+                            <td>Capacidad de discriminación</td>
+                            <td>> 0.85 (85%)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Validación Cruzada</h3>
+                <p>
+                    Se implementa validación cruzada con <strong>5 folds</strong> (k=5) para evaluar la estabilidad y generalización del modelo. El proceso divide el dataset en 5 partes, entrena con 4 y valida con 1, rotando hasta completar todas las
+                    combinaciones.
+                </p>
+
+                <div class="info-box">
+                    <h4>📊 Interpretación de Resultados</h4>
+                    <p>
+                        <strong>Overfitting (Sobreajuste):</strong> Si Accuracy en train >> Accuracy en test<br>
+                        <strong>Underfitting (Subajuste):</strong> Si ambas métricas son bajas<br>
+                        <strong>Buen Ajuste:</strong> Métricas similares en train y test, con valores altos<br>
+                        <strong>Desbalance de Clases:</strong> Si Recall es mucho menor que Precision o viceversa
+                    </p>
+                </div>
+
+                <h3>Criterios de Aceptación del Modelo</h3>
+                <ul>
+                    <li>✅ Accuracy > 80% en conjunto de prueba</li>
+                    <li>✅ Diferencia entre train y test accuracy
+                        < 10%</li>
+                            <li>✅ Recall > 70% (importante para detectar abandonos)</li>
+                            <li>✅ AUC-ROC > 0.85</li>
+                            <li>✅ Desviación estándar en CV
+                                < 5%</li>
+                                    <li>✅ El árbol debe ser interpretable (profundidad razonable)</li>
+                </ul>
+            </div>
+
+            <!-- ALGORITMO DE CONSTRUCCIÓN -->
+            <div class="section">
+                <h2>🔧 Algoritmo de Construcción</h2>
+                <p>
+                    El árbol de decisión se construye mediante el algoritmo <strong>CART</strong> (Classification and Regression Trees):
+                </p>
+
+                <ol>
+                    <li><strong>Selección de la mejor división:</strong> En cada nodo, evaluar todas las características y puntos de corte posibles</li>
+                    <li><strong>Cálculo de impureza:</strong> Usar Gini o Entropía para medir la calidad de la división</li>
+                    <li><strong>División recursiva:</strong> Dividir el nodo en dos hijos basándose en la mejor división</li>
+                    <li><strong>Criterios de parada:</strong> Detener cuando se alcance max_depth, min_samples_split, o pureza completa</li>
+                    <li><strong>Asignación de clase:</strong> En los nodos hoja, asignar la clase mayoritaria</li>
+                </ol>
+
+                <div class="code-block">
+                    # Índice de Gini Gini = 1 - Σ(pi²) donde pi es la proporción de clase i # Entropía Entropy = -Σ(pi × log₂(pi)) # Information Gain IG = Entropy(parent) - Σ(weight × Entropy(child))
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <p>Dashboard de Árboles de Decisión | Documentación Técnica Completa</p>
+        </footer>
+    </div>
+</body>
+
+</html>
